@@ -9,6 +9,24 @@ Windows 和 macOS 两个版本，功能一致。
 
 ---
 
+## ⬇️ 直接下载（不想自己编译的看这里）
+
+| 平台 | 文件 | 说明 |
+|---|---|---|
+| **Windows 免安装** | [ClaudeSafeLauncher-v1.0.0-win64-portable.exe](https://github.com/andersonhobbes88-boop/claude-safe-launcher/releases/download/v1.0.0/ClaudeSafeLauncher-v1.0.0-win64-portable.exe) | 双击即用，不需要管理员权限，不写注册表，放 U 盘也能跑 |
+| **Windows 安装版** | [ClaudeSafeLauncher-v1.0.0-win64-setup.exe](https://github.com/andersonhobbes88-boop/claude-safe-launcher/releases/download/v1.0.0/ClaudeSafeLauncher-v1.0.0-win64-setup.exe) | 会装到 `%LOCALAPPDATA%\Programs\ClaudeSafeLauncher` 并建桌面快捷方式 |
+| **macOS（M 系列）** | [ClaudeSafeLauncher-v1.0.0-macOS-arm64.dmg](https://github.com/andersonhobbes88-boop/claude-safe-launcher/releases/download/v1.0.0/ClaudeSafeLauncher-v1.0.0-macOS-arm64.dmg) | 挂载后把 App 拖进 Applications |
+
+> 📦 [**查看所有版本 / Release 页面**](https://github.com/andersonhobbes88-boop/claude-safe-launcher/releases)
+
+**首次运行被拦怎么办**：
+
+- **Windows**：SmartScreen 提示「未知发布者」→ 点「更多信息」→「仍要运行」；
+  或右键 exe → 属性 → 底部勾「解除锁定」→ 确定
+- **macOS**：Gatekeeper 拦截 → **右键点 App → 打开 → 仍要打开**
+
+---
+
 ## 它做什么
 
 ```
