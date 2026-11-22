@@ -1,0 +1,56 @@
+# ── 绝对不能进仓库：含真实凭据 / 内部文档 ──
+内部自用/
+更新报告-内部留存.md
+check-privacy.py
+dist-src/使用说明.txt
+dist-src/安装.bat
+分发包/
+
+# ── 构建产物 ──
+*.exe
+*.dll
+*.pdb
+*.zip
+*.dmg
+*.7z
+lib/
+dist-src/*.exe
+
+# ── 运行数据 ──
+launcher-config.json
+window.json
+logs/
+*.log
+wv2data/
+*.WebView2/
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ── 编辑器 / 系统 ──
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── 备份 ──
+*.bak
+*.bak.*
+*.orig
+*_old.*
+*-old.*
+
+# ── 临时 ──
+tmp/
+temp/
+*.tmp
+*.cache
+verify-merged.yaml

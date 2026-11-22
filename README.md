@@ -1,0 +1,226 @@
+# Claude 安全启动器
+
+> 一键把整台电脑的网络临时切到海外住宅 IP，启动 Claude Desktop，用完自动切回日常网络。
+
+**解决的问题**：Claude 从机场共享 IP 发请求容易被风控。这个工具让它的请求走干净的住宅 IP，
+但不用每次手动折腾 Clash 配置。
+
+Windows 和 macOS 两个版本，功能一致。
+
+---
+
+## 它做什么
+
+```
+点「开始」
+  ↓ 切全局住宅模式（重启 Clash，网络短暂中断）
+  ↓ 校验出口 IP 确实是住宅
+  ↓ 等你确认
+  ↓ 启动 Claude Desktop
+  ↓ 监控（关掉 Claude 会自动恢复）
+关掉 Claude
+  ↓ 自动恢复日常网络
+  ↓ 五步全绿，「已完成 · 已恢复日常状态」
+```
+
+**安全策略**：恢复日常网络前必须先关 Claude；关不掉就**中止恢复**，网络继续停在住宅出口。
+宁可让你手动处理，也不让 Claude 用机场 IP 发请求。
+
+---
+
+## 界面
+
+四个页签：
+
+| 页签 | 干什么 |
+|---|---|
+| **运行** | 每天用这个。五步进度 + 开始/取消 |
+| **配置** | 运行环境检查、机场订阅、住宅代理、DNS |
+| **教程** | 内置 5 篇文档（给 AI 的提示词 / 安装 / 使用 / Windows 配置 / macOS 配置） |
+| **日志** | 全部操作 + 脚本逐行输出 + 通信自检 |
+
+---
+
+## 用之前要装什么
+
+两个平台都要：
+
+| 依赖 | 说明 |
+|---|---|
+| **Clash Verge Rev** | 代理客户端。Windows 装「服务模式」；macOS 装「增强模式」 |
+| **Python 3.9+**（macOS 3.12） | 生成 Clash 配置（YAML 处理） |
+| **Claude Desktop** | 目标应用 |
+| **住宅 IP** | 自己买，服务商给 IP / 端口 / 账号 / 密码 |
+
+Windows 额外需要 **WebView2 Runtime**（Win11 自带，Win10 可能需单独装）。
+macOS 额外需要 `pywebview`（`pip3 install --user pywebview`，不装则退回浏览器模式）。
+
+---
+
+## 安装
+
+### Windows
+
+下载 `Claude安全启动器-v1.0.0-绿色版.exe`，双击运行。不需要管理员权限，不写注册表。
+
+或者用 `Claude安全启动器-v1.0.0-安装版.exe`，会装到 `%LOCALAPPDATA%\Programs\ClaudeSafeLauncher` 并建桌面快捷方式。
+
+**首次运行被 SmartScreen 拦**：右键 → 属性 → 底部勾「解除锁定」→ 确定；或「更多信息 → 仍要运行」。
+
+### macOS
+
+下载 `Claude安全启动器-1.0.0.dmg`，挂载后把 App 拖进 Applications。
+
+**首次打开被 Gatekeeper 拦**：右键 → 打开 → 仍要打开。
+
+**仅支持 Apple Silicon（M 系列）**，Intel Mac 不支持。
+
+---
+
+## 第一次怎么配
+
+1. 打开软件，切到「配置」页
+2. 看最上面的「运行环境」——软件会自动找 Python / Clash Verge / Claude Desktop，
+   找到的打绿点，缺的标红，有「去下载」和「手动指定」
+3. 填「机场订阅」→ 点「导入」（会自动重启 Clash）
+4. 填「住宅代理」四项 → 点「测试连通性」确认能通
+5. 点「生成并写入 Clash 配置」
+6. 回「运行」页点「开始」试一次
+
+---
+
+## 从源码构建
+
+### Windows
+
+```bat
+cd gui2
+build.bat
+```
+
+需要 `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`（Windows 自带）。
+输出 `Claude 安全启动器.exe`，全部资源已内嵌。
+
+编译安装程序：
+
+```powershell
+powershell -File dist-src\build-installer.ps1
+```
+
+### macOS
+
+```bash
+pip3 install --user pywebview
+python3 app.py
+```
+
+---
+
+## 目录结构
+
+```
+├── gui2/Launcher.cs          主程序（C# WinForms + WebView2 + HttpListener）
+├── web/                      前端 + 5 篇内置教程
+│   ├── index.html
+│   ├── app.css
+│   ├── app.js
+│   └── docs/
+├── provision.py              生成 Clash 配置（订阅 / 住宅节点 / DNS）
+├── set-rules.py              切规则 + 切 DNS（domain / global / off）
+├── merge-verify.py           离线验证 Clash 配置
+├── switch-tun.ps1            切全局住宅（PowerShell）
+├── recover-network.ps1       恢复日常（PowerShell）
+├── dist-src/Installer.cs     安装程序源码
+├── release.py                一键发布到分发包
+├── CHANGELOG.md              更新日志
+└── UI开发规范.md              UI 踩坑清单
+```
+
+---
+
+## 关键设计（改代码前必读）
+
+### 1. DNS 分三层，别搞混
+
+| 层 | 用什么 | 作用 |
+|---|---|---|
+| `default-nameserver` / `proxy-server-nameserver` | `8.8.8.8, 1.1.1.1`（纯 IP） | 解析机场节点域名 |
+| `nameserver` | 日常：国内 DoH + 海外 DoH 走机场<br>全局：全部 8.8.8.8 的 DoH 走机场 | 解析普通域名 |
+| `nameserver-policy` | 只在日常模式有 | 国内外分流 |
+
+**踩过的坑**：
+- 只配 cloudflare/google 的 DoH 且不走代理 → 这两个在国内被墙 → 每次解析等 5 秒 → **所有网站慢 5 秒**
+- 8.8.8.8 纯 UDP 直连 → 被污染 → `www.google.com` 解析出假 IP
+- `DIRECT` 只是"流量不走代理"，Clash 仍要自己解析域名 → 解析慢全家慢
+
+### 2. `config.yaml` 的 tun 段一个字节都不能改
+
+```
+device: Mihomo / mtu: 1500 / stack: gvisor / strict-route: false
+```
+
+`strict-route: true` 会用 WFP 挡住 mihomo 自己的出站，表现为「网卡建起来了但所有连接超时」。
+
+### 3. 住宅节点必须有 `dialer-proxy`
+
+```yaml
+- name: US-Residential
+  type: socks5
+  server: <住宅IP>
+  port: 443
+  username: <账号>
+  password: <密码>
+  udp: false
+  dialer-proxy: US-Relay      # ← 缺这行住宅服务商直接拒绝
+```
+
+住宅代理只认白名单 IP，必须经机场的美国节点中转。
+
+### 4. 状态显示必须查实际运行
+
+不能只读 `verge.yaml` 的 `enable_tun_mode`——Clash 进程挂了配置还是 true，界面会骗人。
+必须查：Clash 进程 + 端口 7897 + TUN 网卡，三者都成立才算生效。
+
+### 5. IPv6 要关
+
+家居宽带的 IPv6 是直连的，代理只管 IPv4。Clash 一旦挂掉，浏览器会优先走 IPv6，
+出口变成真实家宽地址。切全局时关网卡 IPv6（需管理员权限，失败要警告）。
+
+---
+
+## 隐私
+
+- 程序**不联网上传任何数据**
+- 住宅账号密码存在你自己电脑上（Clash 配置文件里）
+- 日志在本机：Windows `%LOCALAPPDATA%\ClaudeSafeLauncher\logs\`，macOS `~/Library/Logs/ClaudeSafeLauncher/`
+- 日志里住宅 IP 是明文，转发日志前先看一眼
+- Windows 版不写注册表（除了「开机自启」一项，托盘菜单能关）
+- 分发版**不含任何人的配置**
+
+---
+
+## 已知限制
+
+**Windows**
+- 需要 Python 3.9+ 在 PATH 里
+- 关网卡 IPv6 需要管理员权限；非管理员启动时给警告
+- 无代码签名，首次运行会被 SmartScreen 拦
+
+**macOS**
+- 仅 Apple Silicon
+- 需要 Python 3.12
+- 无代码签名，首次打开要右键 → 打开
+
+---
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。
+
+---
+
+## 相关文档
+
+- [CHANGELOG.md](CHANGELOG.md) — 更新日志
+- [UI开发规范.md](UI开发规范.md) — UI 踩坑清单（WinForms / WebView2 的具体问题）
+- `web/docs/` — 5 篇内置教程
