@@ -48,6 +48,10 @@ Windows 和 macOS 两个版本，功能一致。
 
 ## 界面
 
+![主界面](docs/screenshots/main-redacted.png)
+
+> 截图中的订阅节点、住宅地址、出口 IP 已隐去。
+
 四个页签：
 
 | 页签 | 干什么 |
