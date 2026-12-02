@@ -268,7 +268,15 @@ device: Mihomo / mtu: 1500 / stack: gvisor / strict-route: false
 
 ## 许可证
 
-MIT，见 [LICENSE](LICENSE)。
+**GNU General Public License v3.0**
+
+Copyright (C) 2026 Claude Safe Launcher contributors
+
+- ✅ 可自由使用、修改、分发、商用
+- ⚠️ 衍生作品必须同样以 GPL v3 开源
+- ❌ 不可改成闭源产品
+
+完整条款见 [LICENSE](LICENSE)。
 
 ---
 
