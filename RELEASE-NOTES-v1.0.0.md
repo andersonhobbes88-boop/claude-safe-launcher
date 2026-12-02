@@ -253,4 +253,4 @@ device: Mihomo / mtu: 1500 / stack: gvisor / strict-route: false
 
 ## 许可证
 
-MIT
+MIT（v1.0.0 当时的选择；2026-12-03 起改为 GPL v3，见仓库 LICENSE）

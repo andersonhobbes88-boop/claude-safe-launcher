@@ -247,7 +247,7 @@ device: Mihomo / mtu: 1500 / stack: gvisor / strict-route: false
 
 - 欢迎提 [Issue](https://github.com/andersonhobbes88-boop/claude-safe-launcher/issues)，
   但**不保证及时回复**（我不是专业维护者）
-- **更推荐你自己改** —— MIT 协议允许你自由修改、分发、商用，不用问我
+- **更推荐你自己改** —— GPL v3 允许你自由修改、分发、商用，但衍生作品也要同样开源
 
 **用之前请按自己的实际情况调整**：
 
