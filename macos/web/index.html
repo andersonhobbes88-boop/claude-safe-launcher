@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude 安全启动器</title>
+<link rel="icon" type="image/png" sizes="256x256" href="favicon.png">
+<link rel="icon" type="image/png" sizes="128x128" href="favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <!-- Clawd：象牙底 + 橙色身体 + 深色墨镜（与桌面图标一致） -->
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="0" y="0" width="32" height="32" rx="9" fill="#faf9f5"/>
+        <g fill="#d97757">
+          <rect x="15" y="5" width="2" height="6"/>
+          <rect x="14" y="4" width="4" height="2"/>
+          <rect x="6" y="11" width="20" height="12"/>
+          <rect x="2" y="16" width="4" height="3"/>
+          <rect x="26" y="16" width="4" height="3"/>
+          <rect x="8" y="23" width="2.5" height="4"/>
+          <rect x="12.5" y="23" width="2.5" height="4"/>
+          <rect x="17" y="23" width="2.5" height="4"/>
+          <rect x="21.5" y="23" width="2.5" height="4"/>
+        </g>
+        <!-- 墨镜：一整条横带 + 两片镜脚，比两个小方块更清楚 -->
+        <g fill="#141413">
+          <rect x="8" y="14" width="16" height="4" rx="1.2"/>
+          <rect x="6.5" y="15" width="2" height="2"/>
+          <rect x="23.5" y="15" width="2" height="2"/>
+        </g>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>Claude 安全启动器</h1>
+      <p>导入订阅 · 配住宅 · 配 DNS · 切全局 · 启动 Claude</p>
+    </div>
+  </div>
+
+  <div class="status-card" id="statusCard">
+    <span class="dot" id="statusDot"></span>
+    <div class="status-lines">
+      <strong id="modeText">读取中…</strong>
+      <small id="ipText">出口 —</small>
+    </div>
+  </div>
+
+  <button class="icon-btn" id="btnTheme" title="切换深色 / 浅色主题">🌙</button>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="run">运行</button>
+  <button class="tab" data-tab="config">配置</button>
+  <button class="tab" data-tab="docs">教程</button>
+  <button class="tab" data-tab="log">日志</button>
+</nav>
+
+<main>
+
+  <!-- ══════════ 运行 ══════════ -->
+  <section class="panel active" id="panel-run">
+    <div class="run-wrap">
+
+      <div class="env-alert" id="envAlert" hidden>
+        <span class="env-alert-icon">⚠</span>
+        <span class="env-alert-text" id="envAlertText">缺少运行环境</span>
+        <button class="link-btn" id="btnEnvGo">去配置检查</button>
+      </div>
+
+      <ol class="stepper" id="stepper">
+        <li data-step="1"><b>1</b><span>切换到全局住宅模式</span></li>
+        <li data-step="2"><b>2</b><span>校验出口 IP</span></li>
+        <li data-step="3"><b>3</b><span>等待你确认</span></li>
+        <li data-step="4"><b>4</b><span>启动 Claude Desktop</span></li>
+        <li data-step="5"><b>5</b><span>监控中（关闭 Claude 自动恢复）</span></li>
+      </ol>
+
+      <div class="run-actions">
+        <button class="btn primary lg" id="btnStart">开 始</button>
+        <button class="btn ghost lg" id="btnCancel">取消 / 恢复日常</button>
+      </div>
+
+      <p class="hint" id="runHint">点「开 始」切到全局住宅（只改开关，不动 DNS 和 TUN 配置）；出口校验通过才会问你是否打开 Claude。</p>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>当前配置</h3>
+          <button class="btn link" id="btnGoConfig">去修改配置 →</button>
+        </div>
+        <dl class="kv" id="summary">
+          <dt>订阅</dt><dd>读取中…</dd>
+        </dl>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════ 配置 ══════════ -->
+  <section class="panel" id="panel-config">
+    <div class="config-wrap">
+
+      <div class="card" id="envCard">
+        <div class="card-head">
+          <h3>运行环境</h3>
+          <span class="env-tools">
+            <span class="env-sum" id="envSum">检查中…</span>
+            <button class="btn link" id="btnEnvRescan">重新扫描</button>
+          </span>
+        </div>
+        <ul class="env-list" id="envList"></ul>
+        <p class="env-note" id="envNote"></p>
+      </div>
+
+      <div class="card">
+        <h3>机场订阅</h3>
+        <div class="row">
+          <label>订阅链接</label>
+          <div class="input-grow">
+            <input type="text" id="subUrl" placeholder="https://…" spellcheck="false">
+          </div>
+          <button class="btn primary" id="btnImport">导 入</button>
+        </div>
+        <p class="caption" id="subInfo">当前：读取中…</p>
+      </div>
+
+      <div class="card">
+        <h3>住宅代理</h3>
+        <div class="row">
+          <label>IP</label>
+          <input type="text" id="resiIp" class="w-lg" spellcheck="false">
+          <label>端口</label>
+          <input type="text" id="resiPort" class="w-sm">
+        </div>
+        <div class="row">
+          <label>账号</label>
+          <input type="text" id="resiUser" class="w-lg" spellcheck="false">
+          <label>密码</label>
+          <input type="text" id="resiPass" class="w-md" spellcheck="false">
+          <button class="btn ghost sm" id="btnEye" title="显示 / 隐藏 账号、密码、IP、订阅链接">显</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="btnTest">测试连通性</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>DNS</h3>
+        <div class="row">
+          <label>节点域名解析</label>
+          <div class="input-grow">
+            <input type="text" id="dns" spellcheck="false">
+          </div>
+        </div>
+        <p class="caption warn">★ 必须是国外 DNS（8.8.8.8, 1.1.1.1），填错会导致所有节点 Error、全局模式全部超时</p>
+        <p class="caption">业务解析固定 Cloudflare / Google DoH（按规则走，自动适应日常与全局）</p>
+      </div>
+
+      <div class="config-actions">
+        <button class="btn primary" id="btnProvision">生成并写入 Clash 配置</button>
+        <button class="btn ghost" id="btnReload">重新读取</button>
+        <span class="msg" id="configMsg"></span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════ 教程 ══════════ -->
+  <section class="panel" id="panel-docs">
+    <div class="docs-wrap">
+      <aside class="docs-nav">
+        <h3>教 程</h3>
+        <button class="nav-item" data-doc="ai">给 AI 的提示词</button>
+        <button class="nav-item active" data-doc="install">安装教程</button>
+        <button class="nav-item" data-doc="usage">软件使用</button>
+        <button class="nav-item" data-doc="win">Windows 配置</button>
+        <button class="nav-item" data-doc="mac">macOS 配置</button>
+        <div class="docs-nav-bottom">
+          <div class="search-row">
+            <input type="text" id="docSearch" placeholder="搜索内容…">
+            <button class="btn ghost sm" id="btnFind">查找</button>
+          </div>
+          <button class="btn ghost sm" id="btnCopyDoc">复制本文</button>
+        </div>
+      </aside>
+      <article class="docs-body markdown" id="docBody"></article>
+    </div>
+  </section>
+
+  <!-- ══════════ 日志 ══════════ -->
+  <section class="panel" id="panel-log">
+    <div class="log-wrap">
+      <div class="log-bar">
+        <span class="log-path" id="logPath" title="">日志文件：—</span>
+        <span class="log-bar-ops">
+          <button class="btn ghost sm" id="btnDiag">通信自检</button>
+          <button class="btn ghost sm" id="btnOpenLogDir">打开文件夹</button>
+          <button class="btn ghost sm" id="btnClearLogFile">清空文件</button>
+          <button class="btn ghost sm" id="btnCopyLog">复制日志</button>
+          <button class="btn ghost sm" id="btnClearLog">清空显示</button>
+          <button class="btn ghost sm" id="btnRefreshLog">刷新</button>
+        </span>
+      </div>
+      <pre class="log" id="logBody"></pre>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+
+  <!-- 自定义弹窗（不用系统 confirm，保持界面风格一致） -->
+  <div class="modal-mask" id="modalMask" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <h4 class="modal-title" id="modalTitle"></h4>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="modalCancel">取消</button>
+        <button class="btn primary" id="modalOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

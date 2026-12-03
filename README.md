@@ -132,9 +132,20 @@ powershell -File dist-src\build-installer.ps1
 ### macOS
 
 ```bash
-pip3 install --user pywebview
+cd macos
+pip3 install --user pywebview pyyaml
 python3 app.py
 ```
+
+macOS 版源码全部在 `macos/` 目录：
+
+- `app.py` 主程序，`switch-tun.sh` / `recover-network.sh` 对应 Windows 的 `.ps1`
+- `provision.py`、`set-rules.py`、`merge-verify.py`、`web/` 是 macOS 专用副本
+  （路径写的是 `~/Library/Application Support/...`，和根目录的 Windows 版不通用）
+- 直接双击 `macos/启动.command` 也能跑（需要先建 `.venv` 或全局装依赖）
+
+> 两个平台的 `web/` 已经分叉：根目录那份是 Windows 版，`macos/web/` 这份是 macOS 版。
+> 改前端时注意两边都要同步。
 
 ---
 
@@ -142,11 +153,18 @@ python3 app.py
 
 ```
 ├── gui2/Launcher.cs          主程序（C# WinForms + WebView2 + HttpListener）
-├── web/                      前端 + 5 篇内置教程
+├── web/                      前端 + 5 篇内置教程（Windows 版）
 │   ├── index.html
 │   ├── app.css
 │   ├── app.js
 │   └── docs/
+├── macos/                    macOS 版源码（Python + bash，平台文件独立一份）
+│   ├── app.py                主程序（HTTP 服务 + API）
+│   ├── switch-tun.sh         切全局住宅（替代 switch-tun.ps1）
+│   ├── recover-network.sh    恢复日常（替代 recover-network.ps1）
+│   ├── provision.py / set-rules.py / merge-verify.py
+│   ├── web/                  前端（macOS 版，与根目录那份已分叉）
+│   └── 启动.command
 ├── provision.py              生成 Clash 配置（订阅 / 住宅节点 / DNS）
 ├── set-rules.py              切规则 + 切 DNS（domain / global / off）
 ├── merge-verify.py           离线验证 Clash 配置

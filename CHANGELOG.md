@@ -8,6 +8,27 @@
 
 ---
 
+## v1.0.1 — 2026-12-03 · macOS 修复切换失败
+
+### 修复
+
+- **macOS 切全局住宅必然失败**：`switch-tun.sh` 里 `$EXIT_IP（住宅）` 这种「变量紧跟全角括号」的写法，
+  在 UTF-8 locale 下会被 macOS 自带的 bash 3.2 当成变量名 `EXIT_IP（`，`set -u` 直接 exit 1，
+  脚本在写结果文件前就退出，日志停在「等待 TUN 建立并校验出口」。
+  改法：变量一律写 `${VAR}`。
+- **真正的错误被吞掉**：`app.py` 的 `run()` 用 `subprocess.run(text=True)` 解码 stderr，
+  遇到被截断的 UTF-8 字节会抛 `UnicodeDecodeError`，被 `except` 吞成 `(exit=1, 空输出)`，
+  日志只剩「switch 结果：无」。现在显式 `encoding="utf-8", errors="replace"`，
+  并在切换失败且拿不到结果时把 stderr 末尾几行写进日志。
+
+### 仓库
+
+- macOS 版源码补进仓库 `macos/` 目录（此前仓库只有 Windows 源码和 macOS 的 dmg）。
+  平台的 `provision.py` / `set-rules.py` / `merge-verify.py` / `web/` 各有一份，
+  路径不同（`%APPDATA%` vs `~/Library/Application Support`），不通用。
+
+---
+
 ## v1.0.0 — 2026-11-22 · 首个正式版
 
 ### 做了什么
