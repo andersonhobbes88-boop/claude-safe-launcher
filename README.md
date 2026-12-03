@@ -15,7 +15,7 @@ Windows 和 macOS 两个版本，功能一致。
 |---|---|---|
 | **Windows 免安装** | [ClaudeSafeLauncher-v1.0.0-win64-portable.exe](https://github.com/andersonhobbes88-boop/claude-safe-launcher/releases/download/v1.0.0/ClaudeSafeLauncher-v1.0.0-win64-portable.exe) | 双击即用，不需要管理员权限，不写注册表，放 U 盘也能跑 |
 | **Windows 安装版** | [ClaudeSafeLauncher-v1.0.0-win64-setup.exe](https://github.com/andersonhobbes88-boop/claude-safe-launcher/releases/download/v1.0.0/ClaudeSafeLauncher-v1.0.0-win64-setup.exe) | 会装到 `%LOCALAPPDATA%\Programs\ClaudeSafeLauncher` 并建桌面快捷方式 |
-| **macOS（M 系列）** | [ClaudeSafeLauncher-v1.0.0-macOS-arm64.dmg](https://github.com/andersonhobbes88-boop/claude-safe-launcher/releases/download/v1.0.0/ClaudeSafeLauncher-v1.0.0-macOS-arm64.dmg) | 挂载后把 App 拖进 Applications |
+| **macOS（M 系列）** | [ClaudeSafeLauncher-v1.0.1-macOS-arm64.dmg](https://github.com/andersonhobbes88-boop/claude-safe-launcher/releases/download/v1.0.1/ClaudeSafeLauncher-v1.0.1-macOS-arm64.dmg) | 挂载后把 App 拖进 Applications（或双击「首次安装.command」） |
 
 > 📦 [**查看所有版本 / Release 页面**](https://github.com/andersonhobbes88-boop/claude-safe-launcher/releases)
 
@@ -91,7 +91,8 @@ macOS 额外需要 `pywebview`（`pip3 install --user pywebview`，不装则退�
 
 ### macOS
 
-下载 `Claude安全启动器-1.0.0.dmg`，挂载后把 App 拖进 Applications。
+下载 `ClaudeSafeLauncher-v1.0.1-macOS-arm64.dmg`，挂载后把 App 拖进 Applications
+（或双击镜像里的「首次安装.command」，它会先检查 Python 3.12 / Clash / Claude Desktop）。
 
 **首次打开被 Gatekeeper 拦**：右键 → 打开 → 仍要打开。
 
