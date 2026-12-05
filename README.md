@@ -270,7 +270,7 @@ device: Mihomo / mtu: 1500 / stack: gvisor / strict-route: false
 
 - 欢迎提 [Issue](https://github.com/andersonhobbes88-boop/claude-safe-launcher/issues)，
   但**不保证及时回复**（我不是专业维护者）
-- **更推荐你自己改** —— GPL v3 允许你自由修改、分发、商用，但衍生作品也要同样开源
+- **更推荐你自己改** —— Apache 2.0 允许你自由修改、分发、商用，保留版权与许可声明即可
 
 **用之前请按自己的实际情况调整**：
 
@@ -291,12 +291,12 @@ device: Mihomo / mtu: 1500 / stack: gvisor / strict-route: false
 
 ## 许可证
 
-**GNU General Public License v3.0**
+**Apache License 2.0**
 
 Copyright (C) 2026 Claude Safe Launcher contributors
 
 - ✅ 可自由使用、修改、分发、商用
-- ⚠️ 衍生作品必须同样以 GPL v3 开源
+- ✅ 衍生作品可保留自己的许可，但需保留版权与许可声明
 - ❌ 不可改成闭源产品
 
 完整条款见 [LICENSE](LICENSE)。
